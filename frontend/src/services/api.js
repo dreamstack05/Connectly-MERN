@@ -1,10 +1,30 @@
+
 import axios from "axios";
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api" });
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
+
+const api = axios.create({
+  baseURL: API_BASE_URL
+});
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("connectly_token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
   return config;
 });
-export const imageUrl = (path) => path ? (path.startsWith("http") ? path : `http://localhost:5000${path}`) : "";
+
+export const imageUrl = (path) =>
+  path
+    ? path.startsWith("http")
+      ? path
+      : `${API_ORIGIN}${path}`
+    : "";
+
 export default api;
